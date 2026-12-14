@@ -1,0 +1,17 @@
+[Unit]
+Description=DGX Spark Unified Dynamic Model Router
+After=network-online.target
+
+[Container]
+Image=localhost/spark-router:local
+ContainerName=spark-router
+Network=host
+SecurityLabelDisable=true
+EnvironmentFile=%h/.config/spark-ctl/router.env
+
+[Service]
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target

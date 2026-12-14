@@ -1,0 +1,22 @@
+name = "llama33-70b"
+description = "Llama 3.3 70B Instruct (NVFP4, solo)"
+hf_model = "nvidia/Llama-3.3-70B-Instruct-NVFP4"
+served_model_name = "nvidia/Llama-3.3-70B-Instruct-NVFP4"
+image = "ghcr.io/spark-arena/dgx-vllm-eugr-nightly-b12x:latest"
+default_mode = "solo"
+kv_cache_dtype = "fp8_e4m3"
+extra_args = [
+  "--linear-backend", "b12x",
+  "--trust-remote-code",
+  "--enable-prefix-caching",
+  "--tool-call-parser", "llama3_json",
+  "--enable-auto-tool-choice",
+]
+
+[solo]
+max_model_len = 65536
+gpu_memory_utilization = 0.75
+
+[cluster]
+max_model_len = 131072
+gpu_memory_utilization = 0.65

@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROUTER_URL="${SPARK_ROUTER_URL:-}"
+if [[ -z "$ROUTER_URL" && -f "$HOME/.config/spark-ctl/cluster.env" ]]; then
+  ROUTER_URL=$(grep -E '^ROUTER_URL=' "$HOME/.config/spark-ctl/cluster.env" | tail -n1 | cut -d= -f2- | tr -d '"' | tr -d "'")
+fi
+ROUTER_URL="${ROUTER_URL:-http://127.0.0.1:4000}"
+
+curl -sf "${ROUTER_URL%/}/status?refresh=true" | python3 -c "
+import sys, json
+d = json.load(sys.stdin)
+print('Spark Router:', d.get('status'), '| Primary:', d.get('primary_model'))
+print('Backends:')
+for b in d.get('backends', []):
+    state = 'UP' if b.get('up') else 'down'
+    print(f\"  - {b['name']:16s} ({b['node']:12s}) {state:4s} {b.get('latency_ms')}ms\")
+print('Models:')
+for m in d.get('models', []):
+    tag = 'alias' if m.get('is_alias') else m.get('backend')
+    print(f\"  - {m['id']:44s} [{tag}] ctx={m.get('max_model_len')}\")
+"

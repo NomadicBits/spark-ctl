@@ -1,0 +1,21 @@
+name = "deepseek-r1-70b"
+description = "DeepSeek-R1 Distill Llama 70B (NVFP4, reasoning solo)"
+hf_model = "nvidia/DeepSeek-R1-Distill-Llama-70B-NVFP4"
+served_model_name = "nvidia/DeepSeek-R1-Distill-Llama-70B-NVFP4"
+image = "ghcr.io/spark-arena/dgx-vllm-eugr-nightly-b12x:latest"
+default_mode = "solo"
+kv_cache_dtype = "fp8_e4m3"
+extra_args = [
+  "--linear-backend", "b12x",
+  "--trust-remote-code",
+  "--enable-prefix-caching",
+  "--reasoning-parser", "deepseek_r1",
+]
+
+[solo]
+max_model_len = 65536
+gpu_memory_utilization = 0.75
+
+[cluster]
+max_model_len = 131072
+gpu_memory_utilization = 0.65

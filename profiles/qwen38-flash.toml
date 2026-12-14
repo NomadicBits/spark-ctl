@@ -1,0 +1,24 @@
+name = "qwen38-flash"
+description = "Qwen3.8 Flash Next (NVFP4, native b12x)"
+hf_model = "nvidia/Qwen3.8-Flash-Next-NVFP4"
+served_model_name = "nvidia/Qwen3.8-Flash-Next-NVFP4"
+image = "ghcr.io/spark-arena/dgx-vllm-eugr-nightly-b12x:latest"
+default_mode = "solo"
+kv_cache_dtype = "fp8_e4m3"
+extra_args = [
+  "--moe-backend", "b12x",
+  "--linear-backend", "b12x",
+  "--trust-remote-code",
+  "--enable-prefix-caching",
+  "--reasoning-parser", "qwen3",
+  "--tool-call-parser", "qwen3_xml",
+  "--enable-auto-tool-choice",
+]
+
+[solo]
+max_model_len = 131072
+gpu_memory_utilization = 0.65
+
+[cluster]
+max_model_len = 131072
+gpu_memory_utilization = 0.65

@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+*.local.*
+cluster.env
+router.env
+.DS_Store

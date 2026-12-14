@@ -1,0 +1,21 @@
+name = "nemotron-30b-nano"
+description = "NVIDIA Nemotron 3 Nano 30B-A3B MoE (NVFP4, ultra-fast solo)"
+hf_model = "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-NVFP4"
+served_model_name = "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-NVFP4"
+image = "ghcr.io/spark-arena/dgx-vllm-eugr-nightly-b12x:latest"
+default_mode = "solo"
+kv_cache_dtype = "fp8_e4m3"
+extra_args = [
+  "--moe-backend", "b12x",
+  "--linear-backend", "b12x",
+  "--trust-remote-code",
+  "--enable-prefix-caching",
+]
+
+[solo]
+max_model_len = 131072
+gpu_memory_utilization = 0.40
+
+[cluster]
+max_model_len = 131072
+gpu_memory_utilization = 0.40

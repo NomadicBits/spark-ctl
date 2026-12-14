@@ -1,0 +1,5 @@
+FROM docker.io/library/python:3.11-slim
+WORKDIR /app
+RUN pip install --no-cache-dir fastapi uvicorn httpx
+COPY router.py .
+CMD ["uvicorn", "router:app", "--host", "0.0.0.0", "--port", "4000"]

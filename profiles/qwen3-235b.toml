@@ -1,0 +1,19 @@
+name = "qwen3-235b"
+description = "Qwen3 235B-A22B Instruct 2507 MoE (NVFP4, TP=2 cluster)"
+hf_model = "nvidia/Qwen3-235B-A22B-Instruct-2507-NVFP4"
+served_model_name = "nvidia/Qwen3-235B-A22B-Instruct-2507-NVFP4"
+image = "ghcr.io/spark-arena/dgx-vllm-eugr-nightly-b12x:latest"
+default_mode = "cluster"
+kv_cache_dtype = "fp8_e4m3"
+extra_args = [
+  "--moe-backend", "b12x",
+  "--linear-backend", "b12x",
+  "--trust-remote-code",
+  "--enable-prefix-caching",
+  "--tool-call-parser", "hermes",
+  "--enable-auto-tool-choice",
+]
+
+[cluster]
+max_model_len = 65536
+gpu_memory_utilization = 0.75

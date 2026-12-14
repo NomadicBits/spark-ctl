@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PATTERN='192\.168\.|173\.17\.|10\.[0-9]+\.|100\.[0-9]+\.|35\.(142|207)\.|nomadicbits\.dev|\b(legion|sprky|waggon|triton|khonsu|spire-root|win-server|hecate|horo|geth|bwhorton|bbenson)\b|AIzaSy|BEGIN (RSA|OPENSSH|EC) PRIVATE KEY'
+
+STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep -v '^\.githooks/pre-commit$' || true)
+if [[ -z "$STAGED_FILES" ]]; then
+  exit 0
+fi
+
+MATCHES=$(echo "$STAGED_FILES" | xargs grep -nEi "$PATTERN" 2>/dev/null || true)
+if [[ -n "$MATCHES" ]]; then
+  echo "ERROR: Pre-commit sanitization check failed. Found restricted patterns:" >&2
+  echo "$MATCHES" >&2
+  exit 1
+fi
