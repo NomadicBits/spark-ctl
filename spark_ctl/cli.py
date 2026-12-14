@@ -56,7 +56,7 @@ def check_cached(spec):
                 return "hf_cache"
     return "remote"
 
-specs = {json.dumps(profile_specs)}
+specs = json.loads({json.dumps(json.dumps(profile_specs))})
 cached = {{s["name"]: check_cached(s) for s in specs}}
 print(json.dumps({{
     "nvrm": get_nvrm(),
@@ -135,7 +135,7 @@ def _remove_quadlet(host: str, unit_file: str, local: bool = False) -> None:
     run_node_cmd(host, f"rm -f ~/{QUADLET_DIR_REL}/{unit_file}", local=local, check=True)
 
 
-def _wait_router(cfg: ClusterConfig, expected_models: list[str], timeout_s: int = 300) -> bool:
+def _wait_router(cfg: ClusterConfig, expected_models: list[str], timeout_s: int = 600) -> bool:
     url = f"{cfg.router_url.rstrip('/')}/status?refresh=true"
     deadline = time.time() + timeout_s
     while time.time() < deadline:
