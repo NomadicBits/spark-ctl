@@ -1,0 +1,67 @@
+listeners:
+  - name: praxis-ai-gateway
+    address: "0.0.0.0:4080"
+    filter_chains:
+      - spark-ai-gateway
+
+filter_chains:
+  - name: spark-ai-gateway
+    filters:
+      - filter: ai_operation
+
+      - filter: anthropic_messages_request
+        on_invalid: reject
+
+      - filter: openai_responses_request
+        initialize_state: false
+
+      - filter: openai_chat_completions_request
+
+      - filter: headers
+        request_remove:
+          - x-api-key
+          - authorization
+
+      - filter: router
+        routes:
+          - path: "/v1/messages"
+            cluster: "spark-upstream"
+          - path: "/v1/messages/count_tokens"
+            cluster: "spark-upstream"
+          - path: "/v1/responses"
+            cluster: "spark-upstream"
+          - path: "/v1/chat/completions"
+            cluster: "spark-upstream"
+          - path: "/v1/completions"
+            cluster: "spark-upstream"
+          - path: "/v1/embeddings"
+            cluster: "spark-upstream"
+          - path: "/v1/models"
+            cluster: "spark-upstream"
+          - path_prefix: "/"
+            cluster: "spark-upstream"
+
+      - filter: inflight_tracker
+        default_model: "spark/auto"
+
+      - filter: time_to_first_token
+
+      - filter: load_balancer
+        clusters:
+          - name: "spark-upstream"
+            http:
+              application_provider: vllm
+            endpoints:
+              - "127.0.0.1:4000"
+
+      - filter: anthropic_messages_protocol
+        default_version: "2023-06-01"
+        conditions:
+          - when:
+              path_prefix: "/v1/messages"
+
+admin:
+  metrics_address: "127.0.0.1:9901"
+
+insecure_options:
+  allow_private_endpoints: true

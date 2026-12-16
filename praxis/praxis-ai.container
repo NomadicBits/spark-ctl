@@ -1,0 +1,19 @@
+[Unit]
+Description=Praxis AI Multi-Protocol Model Gateway
+After=network-online.target spark-router.service
+
+[Container]
+Image=localhost/praxis-ai:local
+ContainerName=praxis-ai
+Network=host
+SecurityLabelDisable=true
+Volume=%h/.config/praxis/praxis-ai.yaml:/etc/praxis/praxis-ai.yaml:ro
+Volume=praxis-state:/var/lib/praxis
+Exec=-c /etc/praxis/praxis-ai.yaml
+
+[Service]
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target

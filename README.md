@@ -51,3 +51,13 @@ spark-ctl logs [head|worker] [-f]       # Tail journalctl logs
 - Dynamic `spark/auto`, `spark/fast`, and `spark/thinking` aliases
 
 Configure backends via `~/.config/spark-ctl/router.env` (see `examples/router.env.example`).
+
+## Praxis AI Gateway (`praxis/`)
+
+`praxis/` provides a native container build script (`praxis/build-praxis.sh`), Podman Quadlet (`praxis/praxis-ai.container`), and multi-protocol gateway configuration (`praxis/praxis-ai.yaml`) for [Praxis AI](https://github.com/praxis-proxy/ai) (`v0.15.1`).
+
+Layered in front of `spark-router` (`127.0.0.1:4000`), Praxis AI exposes port `4080` for:
+- **Anthropic Messages** (`/v1/messages`, `/v1/messages/count_tokens`) for Claude Code
+- **OpenAI Responses** (`/v1/responses`) for Codex
+- **OpenAI Chat Completions** (`/v1/chat/completions`) for OpenCode / Open WebUI
+- **Prometheus Telemetry** (`127.0.0.1:9901/metrics` + `/healthy`) with `time_to_first_token` and `inflight_tracker` metrics

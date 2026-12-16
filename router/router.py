@@ -416,15 +416,16 @@ async def _proxy_post(endpoint_path: str, request: Request) -> Response:
             )
 
     body["model"] = target["upstream_model"]
-    if target.get("enable_thinking") is not None:
+    if endpoint_path in ("chat/completions", "completions") and target.get("enable_thinking") is not None:
         ctk = dict(body.get("chat_template_kwargs") or {})
         ctk["enable_thinking"] = target["enable_thinking"]
         body["chat_template_kwargs"] = ctk
 
     upstream_url = f"{target['base_url']}/{endpoint_path.lstrip('/')}"
     fwd_headers = {"Content-Type": "application/json"}
-    if request.headers.get("authorization"):
-        fwd_headers["Authorization"] = request.headers["authorization"]
+    for h_name in ("authorization", "anthropic-version", "anthropic-beta"):
+        if request.headers.get(h_name):
+            fwd_headers[h_name] = request.headers[h_name]
 
     resp_headers = {
         "X-Spark-Backend": target["backend"],
@@ -491,3 +492,15 @@ async def embeddings(request: Request) -> Response:
 @app.post("/responses")
 async def responses(request: Request) -> Response:
     return await _proxy_post("responses", request)
+
+
+@app.post("/v1/messages")
+@app.post("/messages")
+async def messages(request: Request) -> Response:
+    return await _proxy_post("messages", request)
+
+
+@app.post("/v1/messages/count_tokens")
+@app.post("/messages/count_tokens")
+async def messages_count_tokens(request: Request) -> Response:
+    return await _proxy_post("messages/count_tokens", request)

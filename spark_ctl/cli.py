@@ -63,6 +63,7 @@ print(json.dumps({{
     "vllm": svc_state("vllm.service"),
     "vllm_worker": svc_state("vllm-worker.service"),
     "spark_router": svc_state("spark-router.service"),
+    "praxis_ai": svc_state("praxis-ai.service"),
     "cached": cached,
 }}))
 """
@@ -168,7 +169,7 @@ def _cmd_list(args: argparse.Namespace, cfg: ClusterConfig, profiles: dict[str, 
 def _cmd_status(args: argparse.Namespace, cfg: ClusterConfig, profiles: dict[str, ModelProfile]) -> int:
     head_info = _probe_node(cfg.head_host, profiles, local=cfg.is_head_local())
     worker_info = _probe_node(cfg.worker_host, profiles, local=False)
-    print(f"Head   ({cfg.head_host}): vllm={head_info['vllm']} router={head_info['spark_router']} nvrm={head_info['nvrm']}")
+    print(f"Head   ({cfg.head_host}): vllm={head_info['vllm']} router={head_info['spark_router']} praxis={head_info.get('praxis_ai', 'unknown')} nvrm={head_info['nvrm']}")
     print(f"Worker ({cfg.worker_host}): vllm-worker={worker_info['vllm_worker']} nvrm={worker_info['nvrm']}")
 
     url = f"{cfg.router_url.rstrip('/')}/status?refresh=true"
