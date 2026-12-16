@@ -13,6 +13,16 @@ else
   git -C "$PRAXIS_SRC_DIR" checkout "$PRAXIS_VERSION"
 fi
 
+# Ensure unqualified Docker Hub base images resolve under strict Podman registries.conf
+for base_img in $(awk '/^FROM[[:space:]]+/{print $2}' "$PRAXIS_SRC_DIR/Containerfile" | sort -u); do
+  if [[ "$base_img" != */* ]]; then
+    if ! podman image exists "$base_img"; then
+      podman pull "docker.io/library/${base_img}"
+      podman tag "docker.io/library/${base_img}" "$base_img"
+    fi
+  fi
+done
+
 podman build \
   --build-arg PRAXIS_AI_FEATURES="$PRAXIS_FEATURES" \
   -t "localhost/praxis-ai:${PRAXIS_VERSION}" \
